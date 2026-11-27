@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Clients - Flask Pages{% endblock %}
+{% block content %}
+<h1>Clients</h1>
+<p id="client-count">Client: nobody yet.</p>
+<form id="client-form">
+  <label for="client-name">Client name</label> <input id="client-name" name="name" required>
+  <button type="submit">Add client</button>
+</form>
+<p id="client-status" role="status"></p>
+<ul id="client-list"></ul>
+<script>
+const status = document.getElementById("client-status");
+const list = document.getElementById("client-list");
+const count = document.getElementById("client-count");
+function render(clients) {
+  list.innerHTML = "";
+  clients.forEach(c => { const li = document.createElement("li"); li.textContent = c.name; list.appendChild(li); });
+  count.textContent = clients.length ? "Clients: " + clients.length : "Client: nobody yet.";
+}
+document.getElementById("client-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = document.getElementById("client-name").value;
+  try {
+    const r = await fetch("/api/clients", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name})});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const body = await r.json();
+    render(body.clients);
+    status.textContent = "Client added: " + name;
+  } catch (err) {
+    status.textContent = "Could not add that client";
+    console.error("POST /api/clients failed", err);
+  }
+});
+</script>
+{% endblock %}
